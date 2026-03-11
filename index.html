@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pierce Stevens // Security Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@200;300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #050a0e;
+      --bg2:      #0a1218;
+      --bg3:      #0d1a24;
+      --border:   #0f2d3d;
+      --green:    #00ff88;
+      --cyan:     #00d4ff;
+      --orange:   #ff6b2b;
+      --red:      #ff2b5e;
+      --text:     #c8d8e0;
+      --muted:    #4a6a7a;
+      --mono:     'Share Tech Mono', monospace;
+      --head:     'Rajdhani', sans-serif;
+      --body:     'Exo 2', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,136,0.012) 2px,
+        rgba(0,255,136,0.012) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Grid background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── TERMINAL HEADER ─── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 80px 5vw 60px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(0,255,136,0.04) 0%, transparent 100%);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 32px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .terminal-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .terminal-bar span { margin-left: 12px; }
+
+    .prompt {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--green);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeIn 0.5s 0.3s forwards;
+    }
+    .prompt::before { content: '> '; color: var(--cyan); }
+
+    h1 {
+      font-family: var(--head);
+      font-size: clamp(42px, 7vw, 88px);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -1px;
+      color: #fff;
+      opacity: 0;
+      animation: slideUp 0.7s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    h1 span {
+      color: var(--green);
+      text-shadow: 0 0 40px rgba(0,255,136,0.4);
+    }
+
+    .tagline {
+      margin-top: 20px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--cyan);
+      opacity: 0;
+      animation: fadeIn 0.5s 0.9s forwards;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tagline .sep { color: var(--muted); }
+
+    .badges {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeIn 0.5s 1.1s forwards;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 12px;
+      border: 1px solid;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .badge-green  { border-color: var(--green);  color: var(--green);  background: rgba(0,255,136,0.06); }
+    .badge-cyan   { border-color: var(--cyan);   color: var(--cyan);   background: rgba(0,212,255,0.06); }
+    .badge-orange { border-color: var(--orange); color: var(--orange); background: rgba(255,107,43,0.06); }
+
+    /* ─── SECTION WRAPPER ─── */
+    .section {
+      position: relative;
+      z-index: 10;
+      padding: 72px 5vw;
+    }
+    .section + .section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: var(--head);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 40px;
+    }
+    .section-title span { color: var(--cyan); }
+
+    /* ─── PROJECT GRID ─── */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: slideUp 0.5s forwards;
+    }
+    .card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,212,255,0.1), inset 0 0 30px rgba(0,212,255,0.03);
+    }
+
+    /* Accent line top */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent, var(--cyan));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+
+    /* Corner decoration */
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-bottom: 2px solid var(--accent, var(--cyan));
+      border-right: 2px solid var(--accent, var(--cyan));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover::after { opacity: 1; }
+
+    .card-id {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .card h3 {
+      font-family: var(--head);
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #7a9aaa;
+      margin-bottom: 18px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+    }
+    .tag-g { background: rgba(0,255,136,0.1);  color: var(--green);  border: 1px solid rgba(0,255,136,0.2); }
+    .tag-c { background: rgba(0,212,255,0.1);  color: var(--cyan);   border: 1px solid rgba(0,212,255,0.2); }
+    .tag-o { background: rgba(255,107,43,0.1); color: var(--orange); border: 1px solid rgba(255,107,43,0.2); }
+    .tag-r { background: rgba(255,43,94,0.1);  color: var(--red);    border: 1px solid rgba(255,43,94,0.2); }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .status-dot::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse 2s infinite;
+    }
+    .status-dot.wip::before { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+    .status-dot.complete::before { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation: none; }
+
+    .card-link {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+    .card-link:hover { color: var(--green); }
+
+    /* Animation delays for cards */
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+    .card:nth-child(5) { animation-delay: 0.5s; }
+    .card:nth-child(6) { animation-delay: 0.6s; }
+    .card:nth-child(7) { animation-delay: 0.7s; }
+    .card:nth-child(8) { animation-delay: 0.8s; }
+
+    /* ─── SKILLS BAR SECTION ─── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .skill-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .skill-label span:last-child { color: var(--muted); }
+    .skill-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 60px;
+    }
+    .stat {
+      background: var(--bg2);
+      padding: 24px 28px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: var(--head);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(0,255,136,0.3);
+      display: block;
+    }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 32px 5vw;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: gap;
+      gap: 16px;
+    }
+    footer p {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    footer a:hover { color: var(--green); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1em;
+      background: var(--green);
+      vertical-align: text-bottom;
+      animation: blink 1s infinite;
+      margin-left: 2px;
+    }
+
+    /* Glitch effect on hover for title */
+    h1:hover {
+      animation: glitch 0.3s steps(2) forwards;
+    }
+    @keyframes glitch {
+      0%   { text-shadow: 2px 0 var(--cyan), -2px 0 var(--red); }
+      33%  { text-shadow: -2px 0 var(--cyan), 2px 0 var(--red); clip-path: inset(20% 0 60% 0); }
+      66%  { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); clip-path: inset(60% 0 10% 0); }
+      100% { text-shadow: none; clip-path: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="terminal-bar">
+    <div class="dot dot-r"></div>
+    <div class="dot dot-y"></div>
+    <div class="dot dot-g"></div>
+    <span>pierce-stevens // security-portfolio // ~</span>
+  </div>
+  <div class="prompt">whoami // security analyst & homelab engineer</div>
+  <h1>PIERCE<br><span>STEVENS</span></h1>
+  <div class="tagline">
+    <span>Oklahoma City, OK</span>
+    <span class="sep">//</span>
+    <span>IT Administrator & Cybersecurity Analyst</span>
+    <span class="sep">//</span>
+    <span>Federal Contractor</span>
+    <span class="cursor"></span>
+  </div>
+  <div class="badges">
+    <span class="badge badge-green">CompTIA Security+</span>
+    <span class="badge badge-green">CompTIA A+</span>
+    <span class="badge badge-cyan">CySA+ In Progress</span>
+    <span class="badge badge-cyan">AZ-900 In Progress</span>
+    <span class="badge badge-orange">CMMC Level 2</span>
+    <span class="badge badge-orange">NIST SP 800-171</span>
+  </div>
+</header>
+
+<!-- ─── STATS ─── -->
+<div class="section">
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">8</span>
+      <span class="stat-label">Projects</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">110</span>
+      <span class="stat-label">NIST Controls</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100+</span>
+      <span class="stat-label">THM Labs</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Certs Held</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">200+</span>
+      <span class="stat-label">Users Secured</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PROJECTS ─── -->
+<div class="section">
+  <div class="section-label">// projects</div>
+  <div class="section-title">Security <span>Labs & Deployments</span></div>
+
+  <div class="project-grid">
+
+    <!-- Wazuh SIEM -->
+    <div class="card" style="--accent: var(--green);">
+      <div class="card-id">PRJ-001</div>
+      <span class="card-icon">🛡️</span>
+      <h3>Wazuh SIEM Home Server</h3>
+      <p>Deployed a full Wazuh SIEM stack on a home server running Ubuntu Server. Configured on port 8443 to avoid conflict with Nextcloud on 443. Integrated Microsoft 365 API for cloud log ingestion, built custom detection rules, and developed dashboards for real-time security event monitoring across home network endpoints.</p>
+      <div class="tag-list">
+        <span class="tag tag-g">Wazuh</span>
+        <span class="tag tag-g">Ubuntu Server</span>
+        <span class="tag tag-c">M365 API</span>
+        <span class="tag tag-c">SIEM</span>
+        <span class="tag tag-o">Detection Engineering</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot">Active</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- Pi-hole + Tailscale -->
+    <div class="card" style="--accent: var(--cyan);">
+      <div class="card-id">PRJ-002</div>
+      <span class="card-icon">🌐</span>
+      <h3>Pi-hole + Tailscale DNS</h3>
+      <p>Configured Pi-hole for network-wide DNS ad-blocking and Tailscale for secure zero-config VPN access to the homelab from anywhere. Resolved a DNS outage caused by Pi-hole being powered down, restoring split-DNS resolution across the Tailscale network. Documented network topology and failover procedures.</p>
+      <div class="tag-list">
+        <span class="tag tag-g">Raspberry Pi</span>
+        <span class="tag tag-c">Pi-hole</span>
+        <span class="tag tag-c">Tailscale</span>
+        <span class="tag tag-o">DNS</span>
+        <span class="tag tag-o">Zero Trust VPN</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot">Active</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- Nextcloud -->
+    <div class="card" style="--accent: var(--cyan);">
+      <div class="card-id">PRJ-003</div>
+      <span class="card-icon">☁️</span>
+      <h3>Nextcloud Self-Hosted Storage</h3>
+      <p>Deployed Nextcloud on a home server as a private, self-hosted alternative to commercial cloud storage. Configured reverse proxy on port 443, SSL/TLS certificates, and user access controls. Integrated with Tailscale for secure remote access, enabling encrypted file sync and sharing without reliance on third-party cloud providers.</p>
+      <div class="tag-list">
+        <span class="tag tag-c">Nextcloud</span>
+        <span class="tag tag-g">Self-Hosted</span>
+        <span class="tag tag-c">Nginx</span>
+        <span class="tag tag-o">SSL/TLS</span>
+        <span class="tag tag-g">Linux</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot">Active</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- CMMC Level 1 -->
+    <div class="card" style="--accent: var(--orange);">
+      <div class="card-id">PRJ-004</div>
+      <span class="card-icon">📋</span>
+      <h3>CMMC Level 1 Implementation</h3>
+      <p>Led the full implementation of CMMC Level 1 controls at Natuv Inc., a federal defense contractor handling CUI. Developed System Security Plan (SSP) documentation, conducted gap assessments against all 110 NIST SP 800-171 controls, implemented corrective action plans, and built a compliance tracking framework to maintain audit readiness.</p>
+      <div class="tag-list">
+        <span class="tag tag-o">CMMC Level 1 & 2</span>
+        <span class="tag tag-o">NIST 800-171</span>
+        <span class="tag tag-r">CUI</span>
+        <span class="tag tag-c">SSP</span>
+        <span class="tag tag-g">Gap Analysis</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot complete">Complete</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- Python Update Automation -->
+    <div class="card" style="--accent: var(--green);">
+      <div class="card-id">PRJ-005</div>
+      <span class="card-icon">🐍</span>
+      <h3>Python Software Update Automation</h3>
+      <p>Built a Python-based automation script to streamline patch management across Windows endpoints. The tool inventories installed software versions, compares against known CVEs, triggers update sequences, and generates a compliance report — reducing manual patch cycles and improving mean time to remediate (MTTR) for vulnerability findings.</p>
+      <div class="tag-list">
+        <span class="tag tag-g">Python</span>
+        <span class="tag tag-g">PowerShell</span>
+        <span class="tag tag-c">Patch Management</span>
+        <span class="tag tag-o">CVE Automation</span>
+        <span class="tag tag-c">Windows</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot complete">Complete</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- Azure SOC Lab -->
+    <div class="card" style="--accent: var(--cyan);">
+      <div class="card-id">PRJ-006</div>
+      <span class="card-icon">⚡</span>
+      <h3>Azure SOC Lab / SIEM</h3>
+      <p>Built a cloud-native SOC lab environment in Microsoft Azure to practice enterprise-scale security monitoring. Deployed Microsoft Sentinel as the SIEM, connected log sources including Azure AD sign-in logs, activity logs, and simulated endpoint telemetry. Created custom analytics rules, playbooks, and workbooks to replicate real-world SOC workflows.</p>
+      <div class="tag-list">
+        <span class="tag tag-c">Microsoft Sentinel</span>
+        <span class="tag tag-c">Azure</span>
+        <span class="tag tag-g">SIEM</span>
+        <span class="tag tag-o">KQL</span>
+        <span class="tag tag-g">Detection Rules</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot wip">In Progress</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- Threat Intelligence Home Lab -->
+    <div class="card" style="--accent: var(--red);">
+      <div class="card-id">PRJ-007</div>
+      <span class="card-icon">🔍</span>
+      <h3>Threat Intelligence Home Lab</h3>
+      <p>Assembled a dedicated threat intelligence and malware analysis lab using isolated VMs on Kali Linux. Configured OpenCTI for threat intel aggregation, integrated MISP feeds, and practiced IOC enrichment and adversary profiling. Used the environment to cross-reference CISA KEV entries against Wazuh SIEM findings for proactive vulnerability prioritization.</p>
+      <div class="tag-list">
+        <span class="tag tag-r">Threat Intel</span>
+        <span class="tag tag-r">MITRE ATT&CK</span>
+        <span class="tag tag-g">Kali Linux</span>
+        <span class="tag tag-o">CISA KEV</span>
+        <span class="tag tag-c">IOC Analysis</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot wip">In Progress</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+    <!-- OpenClaw AI Agents -->
+    <div class="card" style="--accent: var(--green);">
+      <div class="card-id">PRJ-008</div>
+      <span class="card-icon">🤖</span>
+      <h3>OpenClaw AI Agents</h3>
+      <p>Built autonomous AI agents on a Raspberry Pi using the Anthropic Claude API. Developed a resume-matching agent and an interview practice tool with real-time feedback. Designed the pipeline for expansion into job search automation, CMMC documentation assistance, and cert study agents — running entirely on local hardware for privacy and control.</p>
+      <div class="tag-list">
+        <span class="tag tag-g">Python</span>
+        <span class="tag tag-g">Anthropic API</span>
+        <span class="tag tag-c">Raspberry Pi</span>
+        <span class="tag tag-o">AI Agents</span>
+        <span class="tag tag-c">Automation</span>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot wip">In Progress</span>
+        <a href="#" class="card-link">VIEW DETAILS →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── SKILLS ─── -->
+<div class="section">
+  <div class="section-label">// capabilities</div>
+  <div class="section-title">Technical <span>Proficiencies</span></div>
+  <div class="skills-grid" id="skills-grid">
+    <div class="skill-row"><div class="skill-label"><span>SIEM Operations</span><span>Wazuh / Sentinel</span></div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Incident Response</span><span>Detection → Recovery</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Vulnerability Management</span><span>Scan → Remediate</span></div><div class="skill-bar"><div class="skill-fill" data-w="82"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Python / PowerShell</span><span>Automation & Scripting</span></div><div class="skill-bar"><div class="skill-fill" data-w="78"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>NIST / CMMC Compliance</span><span>800-171 / Level 2</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Microsoft 365 Security</span><span>Defender / Entra ID</span></div><div class="skill-bar"><div class="skill-fill" data-w="84"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Network Security</span><span>FortiGate / TCP/IP</span></div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Threat Intelligence</span><span>MITRE ATT&CK / IOC</span></div><div class="skill-bar"><div class="skill-fill" data-w="80"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Linux Administration</span><span>Ubuntu / Kali</span></div><div class="skill-bar"><div class="skill-fill" data-w="76"></div></div></div>
+    <div class="skill-row"><div class="skill-label"><span>Active Directory / IAM</span><span>AD / Entra / Intune</span></div><div class="skill-bar"><div class="skill-fill" data-w="86"></div></div></div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <p>// <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6d1d04081f0e08430c191e2d0a000c0401430e0200">[email&#160;protected]</a> &nbsp;|&nbsp; Oklahoma City, OK &nbsp;|&nbsp; <a href="/cdn-cgi/l/email-protection#72021b170011175c13060132151f131b1e5c111d1f">contact</a></p>
+  <p style="color: var(--muted);">last updated: <span style="color: var(--green);">2026</span></p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Animate skill bars on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+          bar.style.width = bar.dataset.w + '%';
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+
+  const skillsGrid = document.getElementById('skills-grid');
+  if (skillsGrid) observer.observe(skillsGrid);
+
+  // Typing effect for prompt
+  const prompt = document.querySelector('.prompt');
+  if (prompt) {
+    const text = prompt.textConten
